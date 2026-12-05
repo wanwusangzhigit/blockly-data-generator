@@ -1,0 +1,40 @@
+{
+  "format": "gen-recipe",
+  "version": 1,
+  "name": "带权连通图",
+  "program": {
+    "version": 1,
+    "statements": [
+      {
+        "kind": "print_line",
+        "values": [
+          { "kind": "var_ref", "name": "n" },
+          { "kind": "var_ref", "name": "m" }
+        ]
+      },
+      {
+        "kind": "print_line",
+        "values": [
+          {
+            "kind": "graph",
+            "n": { "kind": "var_ref", "name": "n" },
+            "m": { "kind": "var_ref", "name": "m" },
+            "connected": true,
+            "directed": false,
+            "selfLoop": false,
+            "multiEdge": false,
+            "weight": {
+              "min": { "kind": "const_int", "value": "1" },
+              "max": { "kind": "const_int", "value": "10000" }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    { "name": "1", "seed": "g1", "vars": { "n": 10, "m": 20 } },
+    { "name": "2", "seed": "g2", "vars": { "n": 10000, "m": 30000 } }
+  ],
+  "fileNaming": { "prefix": "data", "startIndex": 1, "separateDirs": false }
+}

@@ -1,0 +1,29 @@
+{
+  "format": "gen-recipe",
+  "version": 1,
+  "name": "带权树",
+  "program": {
+    "version": 1,
+    "statements": [
+      { "kind": "print_line", "values": [{ "kind": "var_ref", "name": "n" }] },
+      {
+        "kind": "print_line",
+        "values": [
+          {
+            "kind": "tree",
+            "n": { "kind": "var_ref", "name": "n" },
+            "rooted": true,
+            "weight": {
+              "min": { "kind": "const_int", "value": "1" },
+              "max": { "kind": "const_int", "value": "1000" }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    { "name": "1", "seed": "t1", "vars": { "n": 10 } },
+    { "name": "2", "seed": "t2", "vars": { "n": 100000 } }
+  ]
+}

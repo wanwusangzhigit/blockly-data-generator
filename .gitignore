@@ -1,0 +1,39 @@
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# 运行时数据（SQLite 库、生成的 .in/.out、上传的可执行文件）
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# 环境变量与凭据：本项目运行不需要任何密钥，以下规则防止误提交本地凭据
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.keystore
+id_rsa*
+id_ed25519*
+.ssh/
+.aws/
+.npmrc
+.netrc
+*credentials*
+*secrets*.json
+
+# 编辑器与操作系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log

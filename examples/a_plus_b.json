@@ -1,0 +1,32 @@
+{
+  "format": "gen-recipe",
+  "version": 1,
+  "name": "A + B",
+  "program": {
+    "version": 1,
+    "statements": [
+      {
+        "kind": "print_line",
+        "values": [
+          {
+            "kind": "rand_int",
+            "min": { "kind": "const_int", "value": "1" },
+            "max": { "kind": "const_int", "value": "1000000000" }
+          },
+          {
+            "kind": "rand_int",
+            "min": { "kind": "const_int", "value": "1" },
+            "max": { "kind": "const_int", "value": "1000000000" }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    { "name": "1", "seed": "case-1", "vars": {} },
+    { "name": "2", "seed": "case-2", "vars": {} },
+    { "name": "3", "seed": "case-3", "vars": {} },
+    { "name": "4", "seed": "case-4", "vars": {} },
+    { "name": "5", "seed": "case-5", "vars": {} }
+  ]
+}

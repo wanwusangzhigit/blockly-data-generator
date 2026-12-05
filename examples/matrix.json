@@ -1,0 +1,35 @@
+{
+  "format": "gen-recipe",
+  "version": 1,
+  "name": "数值矩阵",
+  "program": {
+    "version": 1,
+    "statements": [
+      {
+        "kind": "print_line",
+        "values": [
+          { "kind": "var_ref", "name": "n" },
+          { "kind": "var_ref", "name": "m" }
+        ]
+      },
+      {
+        "kind": "print_line",
+        "values": [
+          {
+            "kind": "matrix",
+            "rows": { "kind": "var_ref", "name": "n" },
+            "cols": { "kind": "var_ref", "name": "m" },
+            "element": {
+              "kind": "rand_int",
+              "min": { "kind": "const_int", "value": "0" },
+              "max": { "kind": "const_int", "value": "9" }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    { "name": "1", "seed": "mx1", "vars": { "n": 4, "m": 5 } }
+  ]
+}

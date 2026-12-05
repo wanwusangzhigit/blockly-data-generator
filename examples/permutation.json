@@ -1,0 +1,19 @@
+{
+  "format": "gen-recipe",
+  "version": 1,
+  "name": "1..n 排列",
+  "program": {
+    "version": 1,
+    "statements": [
+      { "kind": "print_line", "values": [{ "kind": "var_ref", "name": "n" }] },
+      {
+        "kind": "print_line",
+        "values": [{ "kind": "permutation", "n": { "kind": "var_ref", "name": "n" } }]
+      }
+    ]
+  },
+  "cases": [
+    { "name": "1", "seed": "p1", "vars": { "n": 10 } },
+    { "name": "2", "seed": "p2", "vars": { "n": 1000 } }
+  ]
+}
