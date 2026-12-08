@@ -92,6 +92,8 @@ docker run --rm -p 3000:3000 -v gen-data:/app/data gen
 
 **缓存策略**：`index.html` 与所有 SPA 回退 HTML 返回 `Cache-Control: no-cache, must-revalidate`（配 ETag，每次刷新重新验证并返回 304）；`assets/` 下带内容 hash 的构建产物返回 `public, max-age=31536000, immutable`；`/api/*` 全部 `no-store`。因此**重新构建后普通 F5 就会拿到新的 `index.html` 并加载新 hash 资源，无需再手动硬刷新**；旧 hash 资源被移除后请求会 404 而非回退成 HTML，避免 MIME 错误。策略在 `server/src/app.ts` 的 `@fastify/static.setHeaders` 与 `onSend` hook，`server/src/cache.test.ts` 覆盖。
 
+**路由与组件拆分**：`react-router-dom` v6 提供真实 URL 路由——`/` 是配方列表，`/recipes/:id` 是编辑器（可直接分享或刷新），未知路径重定向到 `/`；后端 SPA 回退保证深链接可用。编辑器的页面级副作用（配方 / 模板加载、防抖预览、任务轮询、`⌘/Ctrl+S`、未保存离开拦截）集中在 `web/src/hooks/useEditorEffects.ts`，页面只保留状态编排；大组件拆为顶栏 / 画布 / 侧栏、`panels/` 五个面板与列表的表格 / 工具栏 / 分页 / 弹窗部件。
+
 </details>
 
 ---
@@ -212,7 +214,9 @@ server/src/jobs/      任务状态机与队列
 server/src/api/       Fastify 路由
 server/src/store/     SQLite DAO 与迁移
 server/src/packer/    流式 zip 打包
-web/src/              React 前端（页面、面板、Blockly 工作区、Monaco）
+web/src/pages/        列表页与编辑器页（只做状态编排）
+web/src/hooks/        useEditorEffects（编辑器副作用集中处）
+web/src/components/   编辑器 UI 部件、JobPanel、列表 UI 部件、panels/ 五个面板
 examples/             7 个可直接导入的配方 JSON
 agents.md             分阶段实现计划与进度记录
 ```

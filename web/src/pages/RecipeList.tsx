@@ -1,60 +1,20 @@
 import { createEmptyProgram, type RecipePayload } from '@gen/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, type RecipeSummary } from '../api';
+import { RecipeDialogs } from '../components/RecipeDialogs';
+import { RecipePagination } from '../components/RecipePagination';
+import { RecipeTable } from '../components/RecipeTable';
+import { RecipeToolbar } from '../components/RecipeToolbar';
 import {
-  pageWindow,
   queryRecipes,
   type RecipeSortKey,
   type SortOrder,
 } from '../logic';
-import { Icon, Modal, Spinner, toast } from '../ui';
+import { Icon, Spinner, toast } from '../ui';
 
-function formatDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function SortHeader({
-  label,
-  field,
-  sortKey,
-  sortOrder,
-  onSort,
-}: {
-  label: string;
-  field: RecipeSortKey;
-  sortKey: RecipeSortKey;
-  sortOrder: SortOrder;
-  onSort: (field: RecipeSortKey) => void;
-}) {
-  const active = sortKey === field;
-  return (
-    <th
-      className={`sortable ${active ? 'active' : ''}`}
-      onClick={() => onSort(field)}
-      title={`按${label}排序`}
-      aria-sort={active ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
-    >
-      <span className="sort-label">
-        {label}
-        {active ? (
-          <Icon name={sortOrder === 'asc' ? 'chevron-up' : 'chevron-down'} size={13} />
-        ) : (
-          <span className="sort-idle">↕</span>
-        )}
-      </span>
-    </th>
-  );
-}
-
-export function RecipeList({ onOpen }: { onOpen: (id: string) => void }) {
+export function RecipeList() {
+  const navigate = useNavigate();
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,6 +37,8 @@ export function RecipeList({ onOpen }: { onOpen: (id: string) => void }) {
       .finally(() => setLoading(false));
   }, []);
   useEffect(refresh, [refresh]);
+
+  const open = (id: string) => navigate(`/recipes/${id}`);
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -102,7 +64,7 @@ export function RecipeList({ onOpen }: { onOpen: (id: string) => void }) {
       };
       const created = await api.createRecipe(payload);
       toast.success('已新建配方');
-      onOpen(created.id);
+      open(created.id);
     });
 
   const openRename = (recipe: RecipeSummary) => {
@@ -162,7 +124,7 @@ export function RecipeList({ onOpen }: { onOpen: (id: string) => void }) {
       const payload = JSON.parse(await file.text()) as RecipePayload;
       const created = await api.importRecipe(payload);
       toast.success('导入成功');
-      onOpen(created.id);
+      open(created.id);
     } catch (cause) {
       toast.error(`导入失败：${String(cause)}`);
     } finally {
@@ -213,251 +175,53 @@ export function RecipeList({ onOpen }: { onOpen: (id: string) => void }) {
         }}
       />
 
-      <div className="toolbar">
-        <div className="search">
-          <Icon name="search" size={14} />
-          <input
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder="搜索配方名称…"
-            aria-label="搜索配方"
-          />
-        </div>
-        <span className="count-chip">
-          {query.trim()
-            ? `筛选出 ${result.total} / 共 ${recipes.length} 个配方`
-            : `共 ${recipes.length} 个配方`}
-        </span>
-      </div>
+      <RecipeToolbar
+        query={query}
+        onQuery={onQuery}
+        shown={result.total}
+        total={recipes.length}
+      />
 
       {error && <div className="alert-error">{error}</div>}
 
-      <div className="list-card">
-        {loading ? (
-          <div style={{ padding: 18 }}>
-            {[0, 1, 2].map((index) => (
-              <div
-                key={index}
-                className="skeleton"
-                style={{ width: `${90 - index * 18}%`, marginBottom: 14 }}
-              />
-            ))}
-          </div>
-        ) : result.total === 0 ? (
-          <div className="empty-state">
-            <span className="empty-icon">
-              <Icon name={recipes.length === 0 ? 'sparkles' : 'search'} size={24} />
-            </span>
-            <h3>{recipes.length === 0 ? '还没有配方' : '没有匹配的配方'}</h3>
-            <p>
-              {recipes.length === 0
-                ? '点击「新建配方」从空白画布开始，或导入 examples/ 目录下的示例 JSON 快速体验。'
-                : '换个关键词试试，或清空搜索框查看全部配方。'}
-            </p>
-            {recipes.length === 0 ? (
-              <button className="primary mt-8" onClick={() => void createNew()} disabled={busy}>
-                <Icon name="plus" size={15} /> 新建第一个配方
-              </button>
-            ) : (
-              <button className="mt-8" onClick={() => onQuery('')}>
-                清空搜索
-              </button>
-            )}
-          </div>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <SortHeader
-                  label="名称"
-                  field="name"
-                  sortKey={sortKey}
-                  sortOrder={sortOrder}
-                  onSort={onSort}
-                />
-                <SortHeader
-                  label="创建时间"
-                  field="createdAt"
-                  sortKey={sortKey}
-                  sortOrder={sortOrder}
-                  onSort={onSort}
-                />
-                <SortHeader
-                  label="更新时间"
-                  field="updatedAt"
-                  sortKey={sortKey}
-                  sortOrder={sortOrder}
-                  onSort={onSort}
-                />
-                <th style={{ textAlign: 'right' }}>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((recipe) => (
-                <tr key={recipe.id}>
-                  <td>
-                    <button
-                      className="recipe-name"
-                      onClick={() => onOpen(recipe.id)}
-                      title="打开配方"
-                    >
-                      <Icon name="file" size={15} /> {recipe.name}
-                    </button>
-                  </td>
-                  <td className="muted">{formatDate(recipe.createdAt)}</td>
-                  <td className="muted">{formatDate(recipe.updatedAt)}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="sm" onClick={() => onOpen(recipe.id)}>
-                        <Icon name="open" size={13} /> 打开
-                      </button>
-                      <button
-                        className="icon-btn"
-                        title="复制配方"
-                        aria-label={`复制 ${recipe.name}`}
-                        onClick={() => void duplicateOne(recipe)}
-                      >
-                        <Icon name="copy" size={14} />
-                      </button>
-                      <button
-                        className="icon-btn"
-                        title="重命名"
-                        aria-label={`重命名 ${recipe.name}`}
-                        onClick={() => openRename(recipe)}
-                      >
-                        <Icon name="pencil" size={14} />
-                      </button>
-                      <button
-                        className="icon-btn"
-                        title="导出 JSON"
-                        aria-label={`导出 ${recipe.name}`}
-                        onClick={() => void exportOne(recipe)}
-                      >
-                        <Icon name="download" size={14} />
-                      </button>
-                      <button
-                        className="icon-btn danger"
-                        title="删除"
-                        aria-label={`删除 ${recipe.name}`}
-                        onClick={() => setDeleteTarget(recipe)}
-                      >
-                        <Icon name="trash" size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <RecipeTable
+        rows={result.rows}
+        totalCount={recipes.length}
+        loading={loading}
+        sortKey={sortKey}
+        sortOrder={sortOrder}
+        onSort={onSort}
+        onOpen={(recipe) => open(recipe.id)}
+        onDuplicate={(recipe) => void duplicateOne(recipe)}
+        onRename={openRename}
+        onExport={(recipe) => void exportOne(recipe)}
+        onDelete={setDeleteTarget}
+        onCreate={() => void createNew()}
+        onClearSearch={() => onQuery('')}
+        busy={busy}
+      />
 
-      {!loading && result.total > 0 && (
-        <div className="pagination">
-          <span className="muted">
-            第 {result.page} / {result.totalPages} 页 · 共 {result.total} 条
-          </span>
-          <div className="spacer" />
-          <label className="muted page-size">
-            每页
-            <select
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(1);
-              }}
-              aria-label="每页条数"
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
-          </label>
-          <button
-            className="icon-btn"
-            disabled={result.page <= 1}
-            onClick={() => setPage(result.page - 1)}
-            aria-label="上一页"
-            title="上一页"
-          >
-            <Icon name="chevron-left" size={15} />
-          </button>
-          {pageWindow(result.page, result.totalPages).map((entry, index) =>
-            entry === '…' ? (
-              <span key={`gap-${index}`} className="page-ellipsis">
-                …
-              </span>
-            ) : (
-              <button
-                key={entry}
-                className={`page-btn ${entry === result.page ? 'active' : ''}`}
-                onClick={() => setPage(entry)}
-                aria-label={`第 ${entry} 页`}
-                aria-current={entry === result.page ? 'page' : undefined}
-              >
-                {entry}
-              </button>
-            ),
-          )}
-          <button
-            className="icon-btn"
-            disabled={result.page >= result.totalPages}
-            onClick={() => setPage(result.page + 1)}
-            aria-label="下一页"
-            title="下一页"
-          >
-            <Icon name="chevron-right" size={15} />
-          </button>
-        </div>
-      )}
+      <RecipePagination
+        result={result}
+        pageSize={pageSize}
+        onPageSize={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        onPage={setPage}
+      />
 
-      <Modal
-        open={renameTarget !== null}
-        title="重命名配方"
-        onClose={() => setRenameTarget(null)}
-        footer={
-          <>
-            <button onClick={() => setRenameTarget(null)}>取消</button>
-            <button className="primary" onClick={() => void confirmRename()} disabled={busy}>
-              保存
-            </button>
-          </>
-        }
-      >
-        <label className="field-label" htmlFor="rename-input">
-          配方名称
-        </label>
-        <input
-          id="rename-input"
-          className="field-input"
-          value={renameValue}
-          autoFocus
-          onChange={(event) => setRenameValue(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') void confirmRename();
-          }}
-        />
-        <p className="hint mt-8">名称会用于导出文件名，可随时修改。</p>
-      </Modal>
-
-      <Modal
-        open={deleteTarget !== null}
-        title="删除配方"
-        onClose={() => setDeleteTarget(null)}
-        footer={
-          <>
-            <button onClick={() => setDeleteTarget(null)}>取消</button>
-            <button className="danger" onClick={() => void confirmDelete()} disabled={busy}>
-              <Icon name="trash" size={14} /> 确认删除
-            </button>
-          </>
-        }
-      >
-        <p style={{ margin: '0 0 8px' }}>
-          确定要删除「<strong>{deleteTarget?.name}</strong>」吗？
-        </p>
-        <p className="hint">此操作不可撤销，已生成的任务产物不会被删除。</p>
-      </Modal>
+      <RecipeDialogs
+        renameTarget={renameTarget}
+        renameValue={renameValue}
+        onRenameValue={setRenameValue}
+        onConfirmRename={() => void confirmRename()}
+        onCloseRename={() => setRenameTarget(null)}
+        deleteTarget={deleteTarget}
+        onConfirmDelete={() => void confirmDelete()}
+        onCloseDelete={() => setDeleteTarget(null)}
+        busy={busy}
+      />
     </main>
   );
 }
